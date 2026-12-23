@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block title %}Submission Details - Assignment Portal{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card shadow mb-4">
+            <div class="card-body p-4">
+                <h3 class="mb-3">{{ submission.assignment.title }}</h3>
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <p><strong>Student:</strong> {{ submission.student.username }}</p>
+                        <p><strong>Submitted:</strong> {{ submission.submitted_at|date:"M d, Y H:i" }}</p>
+                        <p><strong>Status:</strong> <span class="badge bg-info">{{ submission.get_status_display }}</span></p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>File:</strong> <a href="{{ submission.file.url }}" target="_blank">Download</a></p>
+                        <p><strong>Late:</strong> {% if submission.is_late %}Yes{% else %}No{% endif %}</p>
+                        <p><strong>File Hash (SHA-256):</strong> <code class="small">{{ submission.file_hash|truncatechars:20 }}</code></p>
+                    </div>
+                </div>
+
+                {% if submission.is_duplicate or submission.similarity_score >= 50 %}
+                    <div class="alert plagiarism-alert bg-light mb-4">
+                        <h5 class="text-danger"><i class="bi bi-exclamation-triangle me-2"></i>Plagiarism Alert</h5>
+                        {% if submission.is_duplicate %}
+                            <p class="mb-1"><strong>Exact duplicate detected</strong> using SHA-256 hash comparison.</p>
+                        {% endif %}
+                        <p class="mb-1"><strong>Similarity Score:</strong> {{ submission.similarity_score }}%</p>
+                        {% if submission.matched_submission %}
+                            <p class="mb-0">
+                                <strong>Most similar to:</strong>
+                                {{ submission.matched_submission.student.username }}'s submission
+                                ({{ submission.matched_submission.submitted_at|date:"M d, Y H:i" }})
+                            </p>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <div class="alert alert-success">
+                        <i class="bi bi-check-circle me-2"></i>
+                        Similarity Score: {{ submission.similarity_score }}% — No significant similarity detected.
+                    </div>
+                {% endif %}
+
+                {% if submission.feedback %}
+                    <div class="card bg-light border-0">
+                        <div class="card-body">
+                            <h5>Grade & Feedback</h5>
+                            <p class="mb-1"><strong>Grade:</strong> {{ submission.feedback.grade }}%</p>
+                            <p class="mb-0"><strong>Comment:</strong> {{ submission.feedback.comment|default:"No comment provided."|linebreaks }}</p>
+                        </div>
+                    </div>
+                {% elif role == 'lecturer' or role == 'admin' %}
+                    <a href="{% url 'grade_submission' submission.pk %}" class="btn btn-primary mt-3">
+                        <i class="bi bi-pencil-square me-1"></i>Grade Submission
+                    </a>
+                {% else %}
+                    <div class="alert alert-secondary mt-3">Your submission has not been graded yet.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Plagiarism Analysis</h5>
+            </div>
+            <div class="card-body">
+                <p class="mb-2"><strong>Method:</strong> TF-IDF + Cosine Similarity</p>
+                <p class="mb-2"><strong>Hash Check:</strong> SHA-256</p>
+                <div class="progress mb-2" style="height: 25px;">
+                    <div class="progress-bar {% if submission.similarity_score >= 50 %}bg-danger{% elif submission.similarity_score >= 25 %}bg-warning{% else %}bg-success{% endif %}"
+                         style="width: {{ submission.similarity_score }}%;">
+                        {{ submission.similarity_score }}%
+                    </div>
+                </div>
+                <small class="text-muted">
+                    Compared against all previous submissions for this assignment.
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

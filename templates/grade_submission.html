@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% load widget_tweaks %}
+
+{% block title %}Grade Submission - Assignment Portal{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card shadow">
+            <div class="card-body p-4">
+                <h3 class="mb-2">Grade Submission</h3>
+                <p class="text-muted mb-4">
+                    {{ submission.student.username }} — {{ submission.assignment.title }}
+                </p>
+
+                <div class="alert {% if submission.similarity_score >= 50 %}alert-danger{% else %}alert-info{% endif %} mb-4">
+                    Plagiarism similarity: <strong>{{ submission.similarity_score }}%</strong>
+                    {% if submission.is_duplicate %} (Exact duplicate){% endif %}
+                </div>
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {% for field in form %}
+                        <div class="mb-3">
+                            <label class="form-label">{{ field.label }}</label>
+                            {% if field.errors %}
+                                {{ field|add_class:"form-control is-invalid" }}
+                                <div class="invalid-feedback">{{ field.errors.0 }}</div>
+                            {% else %}
+                                {{ field|add_class:"form-control" }}
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">Save Grade</button>
+                        <a href="{% url 'submission_detail' submission.pk %}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

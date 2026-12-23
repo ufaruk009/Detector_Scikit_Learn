@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+
+{% block title %}Reports - Assignment Portal{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Assignment Reports</h2>
+
+<div class="row g-4 mb-5">
+    <div class="col-md-4 col-lg-2">
+        <div class="card stat-card text-center p-3">
+            <h6 class="text-muted">Assignments</h6>
+            <h3>{{ stats.total_assignments }}</h3>
+        </div>
+    </div>
+    <div class="col-md-4 col-lg-2">
+        <div class="card stat-card text-center p-3">
+            <h6 class="text-muted">Submissions</h6>
+            <h3>{{ stats.total_submissions }}</h3>
+        </div>
+    </div>
+    <div class="col-md-4 col-lg-2">
+        <div class="card stat-card text-center p-3">
+            <h6 class="text-muted">Late</h6>
+            <h3 class="text-warning">{{ stats.late_submissions }}</h3>
+        </div>
+    </div>
+    <div class="col-md-4 col-lg-2">
+        <div class="card stat-card text-center p-3">
+            <h6 class="text-muted">Duplicates</h6>
+            <h3 class="text-danger">{{ stats.duplicate_submissions }}</h3>
+        </div>
+    </div>
+    <div class="col-md-4 col-lg-2">
+        <div class="card stat-card text-center p-3">
+            <h6 class="text-muted">High Similarity</h6>
+            <h3 class="text-danger">{{ stats.high_similarity }}</h3>
+        </div>
+    </div>
+    <div class="col-md-4 col-lg-2">
+        <div class="card stat-card text-center p-3">
+            <h6 class="text-muted">Avg Grade</h6>
+            <h3>{{ stats.average_grade|floatformat:1 }}%</h3>
+        </div>
+    </div>
+</div>
+
+<h4 class="mb-3">Assignment Statistics</h4>
+<div class="table-responsive mb-5">
+    <table class="table table-hover bg-white rounded shadow-sm">
+        <thead class="table-light">
+            <tr>
+                <th>Assignment</th>
+                <th>Submissions</th>
+                <th>Late</th>
+                <th>Plagiarism Flags</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in assignment_stats %}
+                <tr>
+                    <td>{{ item.title }}</td>
+                    <td>{{ item.submission_count }}</td>
+                    <td>{{ item.late_count }}</td>
+                    <td>{{ item.plagiarism_count }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="4" class="text-muted">No data available.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<h4 class="mb-3">Recent Submissions</h4>
+<div class="table-responsive">
+    <table class="table table-hover bg-white rounded shadow-sm">
+        <thead class="table-light">
+            <tr>
+                <th>Student</th>
+                <th>Assignment</th>
+                <th>Submitted</th>
+                <th>Similarity</th>
+                <th>Late</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for submission in recent_submissions %}
+                <tr>
+                    <td>{{ submission.student.username }}</td>
+                    <td>{{ submission.assignment.title }}</td>
+                    <td>{{ submission.submitted_at|date:"M d, Y H:i" }}</td>
+                    <td>
+                        <span class="badge {% if submission.similarity_score >= 50 %}bg-danger{% else %}bg-success{% endif %}">
+                            {{ submission.similarity_score }}%
+                        </span>
+                    </td>
+                    <td>{% if submission.is_late %}Yes{% else %}No{% endif %}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="5" class="text-muted">No submissions yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+
+{% block title %}Student Dashboard - Assignment Portal{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Student Dashboard</h2>
+        <p class="text-muted mb-0">Welcome, {{ user.get_full_name|default:user.username }}</p>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card stat-card">
+            <div class="card-body">
+                <h6 class="text-muted">Available Assignments</h6>
+                <h2 class="mb-0">{{ assignments.count }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card">
+            <div class="card-body">
+                <h6 class="text-muted">My Submissions</h6>
+                <h2 class="mb-0">{{ submissions.count }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card">
+            <div class="card-body">
+                <h6 class="text-muted">Pending</h6>
+                <h2 class="mb-0">{{ pending_count }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h4 class="mb-3">Available Assignments</h4>
+{% if assignments %}
+    <div class="table-responsive">
+        <table class="table table-hover bg-white rounded shadow-sm">
+            <thead class="table-light">
+                <tr>
+                    <th>Title</th>
+                    <th>Lecturer</th>
+                    <th>Deadline</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for assignment in assignments %}
+                    <tr>
+                        <td>{{ assignment.title }}</td>
+                        <td>{{ assignment.lecturer.username }}</td>
+                        <td>
+                            {{ assignment.deadline|date:"M d, Y H:i" }}
+                            {% if assignment.is_past_deadline %}
+                                <span class="badge bg-danger ms-1">Closed</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if assignment.id in submitted_ids %}
+                                <span class="badge bg-success">Submitted</span>
+                            {% elif assignment.is_past_deadline and not assignment.allow_late_submission %}
+                                <span class="badge bg-secondary">Missed</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark">Pending</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{% url 'assignment_detail' assignment.pk %}" class="btn btn-sm btn-outline-primary">View</a>
+                            {% if assignment.id not in submitted_ids %}
+                                {% if not assignment.is_past_deadline or assignment.allow_late_submission %}
+                                    <a href="{% url 'submit_assignment' assignment.pk %}" class="btn btn-sm btn-primary">Submit</a>
+                                {% endif %}
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="alert alert-info">No assignments available.</div>
+{% endif %}
+
+<h4 class="mb-3 mt-5">My Submissions</h4>
+{% if submissions %}
+    <div class="table-responsive">
+        <table class="table table-hover bg-white rounded shadow-sm">
+            <thead class="table-light">
+                <tr>
+                    <th>Assignment</th>
+                    <th>Submitted At</th>
+                    <th>Status</th>
+                    <th>Grade</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for submission in submissions %}
+                    <tr>
+                        <td>{{ submission.assignment.title }}</td>
+                        <td>
+                            {{ submission.submitted_at|date:"M d, Y H:i" }}
+                            {% if submission.is_late %}<span class="badge bg-warning text-dark ms-1">Late</span>{% endif %}
+                        </td>
+                        <td><span class="badge bg-info">{{ submission.get_status_display }}</span></td>
+                        <td>
+                            {% if submission.feedback %}
+                                {{ submission.feedback.grade }}%
+                            {% else %}
+                                <span class="text-muted">Not graded</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{% url 'submission_detail' submission.pk %}" class="btn btn-sm btn-outline-primary">View</a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="alert alert-secondary">You have not submitted any assignments yet.</div>
+{% endif %}
+{% endblock %}

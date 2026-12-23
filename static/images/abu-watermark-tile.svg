@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="220" viewBox="0 0 520 220">
+  <defs>
+    <style>
+      .name {
+        fill: #006B3F;
+        font-family: Georgia, 'Times New Roman', serif;
+        font-weight: 700;
+        font-size: 22px;
+        letter-spacing: 1px;
+      }
+      .city {
+        fill: #006B3F;
+        font-family: Georgia, 'Times New Roman', serif;
+        font-weight: 600;
+        font-size: 18px;
+        letter-spacing: 3px;
+      }
+    </style>
+  </defs>
+  <text class="name" x="260" y="95" text-anchor="middle">Ahmadu Bello University</text>
+  <text class="city" x="260" y="130" text-anchor="middle">Zaria</text>
+</svg>
